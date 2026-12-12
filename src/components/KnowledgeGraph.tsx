@@ -52,6 +52,14 @@ const LABELS: Partial<Record<NodeId, string[]>> = {
   lhopital: ['洛必达', '法则'],
 }
 
+const PLANET: Record<Status | 'hidden', [string, string, string]> = {
+  mastered: ['#BBF7D0', '#16A34A', '#052E16'],
+  consolidating: ['#FEF3C7', '#F59E0B', '#5C2A06'],
+  weak: ['#FECACA', '#DC2626', '#450A0A'],
+  retesting: ['#DBEAFE', '#2563EB', '#0B1B4D'],
+  hidden: ['#CBD5E1', '#475569', '#0F172A'],
+}
+
 const labelLines = (id: NodeId, name: string) => LABELS[id] ?? (name.length <= 3 ? [name] : [name.slice(0, 2), name.slice(2)])
 
 function autoLayout(ids: NodeId[]) {
@@ -274,6 +282,18 @@ export function KnowledgeGraph({
             <stop offset="1" stopColor={STATUS_META[st].color} stopOpacity={0} />
           </radialGradient>
         ))}
+        {(Object.keys(PLANET) as (Status | 'hidden')[]).map((k) => (
+          <radialGradient key={k} id={`planet-${k}-${subsetKey}`} cx="0.34" cy="0.3" r="0.78">
+            <stop offset="0" stopColor={PLANET[k][0]} />
+            <stop offset="0.5" stopColor={PLANET[k][1]} />
+            <stop offset="1" stopColor={PLANET[k][2]} />
+          </radialGradient>
+        ))}
+        <linearGradient id={`planet-band-${subsetKey}`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#fff" stopOpacity="0" />
+          <stop offset="0.5" stopColor="#fff" stopOpacity="0.14" />
+          <stop offset="1" stopColor="#fff" stopOpacity="0" />
+        </linearGradient>
         <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
           <feGaussianBlur stdDeviation="4" result="b" />
           <feMerge>
@@ -330,8 +350,7 @@ export function KnowledgeGraph({
         const st: Status = overrides?.[n.id] ?? nodeStates[n.id].status
         const meta = STATUS_META[st]
         const color = visible ? meta.color : dark ? '#475569' : '#94A3B8'
-        const fill = visible ? (dark ? hexA(meta.color, 0.24) : meta.soft) : dark ? 'rgba(71,85,105,0.3)' : '#E2E8F0'
-        const textColor = visible ? (dark ? '#F1F5FF' : meta.text) : '#64748B'
+        const textColor = visible ? '#FFFFFF' : '#CBD5E1'
         const mastery = nodeStates[n.id].mastery
         const C = 2 * Math.PI * (n.r + 4.5)
         const selected = selectedId === n.id
@@ -367,20 +386,26 @@ export function KnowledgeGraph({
               animate={{ strokeDashoffset: visible ? C * (1 - mastery) : C, stroke: color }}
               transition={{ duration: 0.9, ease: 'easeOut' }}
             />
-            <motion.circle
-              className="core"
-              r={n.r}
-              initial={false}
-              animate={{ fill, stroke: color, scale: visible ? 1 : 0.86 }}
-              transition={{ duration: 0.6 }}
-              strokeWidth={selected ? 3 : 1.4}
-              filter={selected ? 'url(#glow)' : undefined}
-            />
+            <motion.g initial={false} animate={{ scale: visible ? 1 : 0.86 }} transition={{ duration: 0.6 }} filter={selected ? 'url(#glow)' : undefined}>
+              <circle
+                className="core"
+                r={n.r}
+                fill={`url(#planet-${visible ? st : 'hidden'}-${subsetKey})`}
+                stroke={selected ? '#FFFFFF' : hexA(visible ? meta.soft : '#94A3B8', 0.55)}
+                strokeWidth={selected ? 2.2 : 0.8}
+              />
+              <ellipse cy={n.r * 0.28} rx={n.r * 0.94} ry={n.r * 0.2} fill={`url(#planet-band-${subsetKey})`} style={{ pointerEvents: 'none' }} />
+              <ellipse cx={-n.r * 0.36} cy={-n.r * 0.42} rx={n.r * 0.3} ry={n.r * 0.16} transform={`rotate(-32 ${-n.r * 0.36} ${-n.r * 0.42})`} fill="#fff" opacity={0.38} style={{ pointerEvents: 'none' }} />
+            </motion.g>
             <text
               textAnchor="middle"
               fontSize={lines.length > 1 ? 10.5 : 11.5}
-              fontWeight={700}
+              fontWeight={800}
               fill={textColor}
+              stroke="rgba(2,6,23,0.6)"
+              strokeWidth={2.6}
+              strokeLinejoin="round"
+              paintOrder="stroke"
               style={{ pointerEvents: 'none' }}
             >
               {lines.map((t, i) => (

@@ -5,7 +5,6 @@ import { Link, useLocation, useNavigate } from 'react-router'
 import { useAppStore } from '../store/useAppStore'
 import { STEPS, nextStep } from '../lib/flow'
 import type { StepId } from '../types'
-import { HyperText } from './magicui/hyper-text'
 import { Particles } from './magicui/particles'
 import { ParticleLayer, ToastHost } from './Overlay'
 import { Corners, cn } from './ui'
@@ -222,9 +221,9 @@ export function PageHeader({ title, subtitle, back = true, right }: { title: str
         )}
         <div className="min-w-0 flex-1">
           {kicker && (
-            <HyperText as="div" duration={700} animateOnHover={false} className="kicker mb-1 py-0 text-[10px] font-normal">
+            <div key={pathname} className="kicker kicker-reveal mb-1 text-[10px]">
               {kicker}
-            </HyperText>
+            </div>
           )}
           <h1 className="truncate text-[19px] font-bold leading-tight tracking-wide text-fg">{title}</h1>
           {subtitle && <p className="truncate text-[11.5px] text-fg-3">{subtitle}</p>}

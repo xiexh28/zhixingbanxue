@@ -79,6 +79,37 @@ export function SectionTitle({ icon, title, extra, className }: { icon?: ReactNo
   )
 }
 
+export function HudSection({ index, title, en, extra, className, children }: { index: string; title: string; en: string; extra?: ReactNode; className?: string; children?: ReactNode }) {
+  return (
+    <section className={cn('relative', className)}>
+      <div className="flex items-end gap-2.5">
+        <span className="font-mono text-[22px] font-black leading-none text-transparent [-webkit-text-stroke:1px_var(--accent-text)]">{index}</span>
+        <div className="min-w-0 flex-1">
+          <div className="kicker text-[9px] opacity-80">{en}</div>
+          <h2 className="mt-1 text-[17px] font-black leading-none tracking-wide text-fg">{title}</h2>
+        </div>
+        {extra && <div className="shrink-0 pb-px text-[11px] text-fg-3">{extra}</div>}
+      </div>
+      <div className="relative mt-2.5 h-px bg-gradient-to-r from-brand-500 via-line-strong to-transparent">
+        <span className="absolute -top-[2px] left-0 h-[5px] w-10 bg-brand-500 shadow-[0_0_12px_#3b82f6]" />
+      </div>
+      <div className="mt-4">{children}</div>
+    </section>
+  )
+}
+
+export function Readout({ label, value, sub, color }: { label: string; value: ReactNode; sub?: ReactNode; color?: string }) {
+  return (
+    <div className="min-w-0 px-2 text-center">
+      <div className="font-mono text-[24px] font-black leading-none tracking-tight" style={{ color: color ?? 'var(--text)', textShadow: color ? `0 0 18px ${hexA(color, 0.55)}` : undefined }}>
+        {value}
+      </div>
+      <div className="mt-1.5 text-[11px] text-fg-2">{label}</div>
+      {sub && <div className="mt-0.5 font-mono text-[10px] text-fg-3">{sub}</div>}
+    </div>
+  )
+}
+
 export function StatusPill({ status, className }: { status: Status; className?: string }) {
   const m = STATUS_META[status]
   const dark = useIsDark()

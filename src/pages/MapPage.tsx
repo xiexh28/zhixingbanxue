@@ -1,17 +1,24 @@
 import { motion } from 'framer-motion'
-import { ArrowRight, BarChart3, CircleCheck, CircleX, FileText, Gauge, Hand, Info, Timer } from 'lucide-react'
+import { ArrowRight, CircleCheck, CircleX, Hand, Info, Timer } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { EChart, useChartTheme, type EChartsOption } from '../components/EChart'
 import { KnowledgeGraph, type Celebrate } from '../components/KnowledgeGraph'
 import { FlowStepper, Footer, Page, PageHeader, ThemeToggle } from '../components/layout'
 import { Sheet, toast } from '../components/Overlay'
-import { Button, Card, SectionTitle, Stat, StatusLegend, StatusPill, cn, formatDate, hexA, relativeDay } from '../components/ui'
+import { Button, HudSection, Readout, Stat, StatusLegend, StatusPill, cn, formatDate, hexA, relativeDay } from '../components/ui'
 import { COURSE, LINKS, NODES, TARGET_NODE, nodeById } from '../data/course'
 import { CONSOLIDATING_AT, MASTERED_AT, confidenceLabel, stepsLabel, summarize, timeLabel } from '../lib/mastery'
 import { STATUS_META } from '../lib/status'
 import { useAppStore } from '../store/useAppStore'
 import type { NodeId } from '../types'
+
+const WEIGHTS = [
+  { k: '结果', v: 55, c: '#3B82F6' },
+  { k: '步骤', v: 25, c: '#22D3EE' },
+  { k: '用时', v: 10, c: '#A78BFA' },
+  { k: '信心', v: 10, c: '#F5A524' },
+]
 
 function NodeDetail({ id, onJump }: { id: NodeId; onJump: (id: NodeId) => void }) {
   const navigate = useNavigate()
@@ -221,75 +228,103 @@ export default function MapPage() {
     <Page tab>
       <PageHeader title="个人知识地图" subtitle={`${COURSE.name} · ${COURSE.chapter}`} back={false} right={<ThemeToggle />} />
       <FlowStepper current="map" />
-      <div className="space-y-4 px-4">
-        <Card className="relative overflow-hidden p-3">
-          <div className="grid-lines pointer-events-none absolute inset-0 opacity-60 [mask-image:radial-gradient(circle_at_center,black,transparent_75%)]" />
-          <div className="relative flex items-center justify-between px-1">
+      <div className="space-y-10 px-4">
+        <section className="relative">
+          <div className="pointer-events-none absolute left-1/2 top-1/2 h-[420px] w-[420px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(30,94,255,0.22),rgba(30,94,255,0.06)_60%,transparent)]" />
+          <div className="pointer-events-none absolute left-1/2 top-1/2 h-[330px] w-[330px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-dashed border-brand-400/15" />
+          <div className="relative flex items-center justify-between">
             <StatusLegend withRetest />
+            <span className="kicker text-[9px] opacity-70">13 Nodes</span>
           </div>
-          <KnowledgeGraph className="relative mt-1" selectedId={selected} onSelect={setSelected} focusId={TARGET_NODE} revealKey={revealKey} celebrate={celebrate} />
+          <div className="relative -mx-2 mt-1">
+            <KnowledgeGraph selectedId={selected} onSelect={setSelected} focusId={TARGET_NODE} revealKey={revealKey} celebrate={celebrate} />
+          </div>
           <div className="relative flex items-center justify-center gap-1 text-[11px] text-fg-3">
-            <Hand size={12} /> 点击节点查看详情，拖动节点观察依赖关系
+            <Hand size={12} /> 点击星球查看详情，拖动星球观察依赖关系
           </div>
-        </Card>
+        </section>
 
-        <Card>
-          <SectionTitle icon={<BarChart3 size={16} />} title="学习证据" extra={<span className="text-[11px] text-fg-3">共 {stats.count} 次作答</span>} />
-          <div className="grid grid-cols-3 gap-2">
-            <Stat icon={<BarChart3 size={18} />} label="正确率" value={`${Math.round(stats.accuracy * 100)}%`} />
-            <Stat icon={<FileText size={18} />} label="解题步骤" value={stepsLabel(stats.steps)} sub={`完整度 ${Math.round(stats.steps * 100)}%`} />
-            <Stat icon={<Gauge size={18} />} label="信心自评" value={confidenceLabel(stats.confidence)} sub={`均值 ${Math.round(stats.confidence * 100)}%`} />
+        <HudSection index="01" en="Evidence" title="学习证据" extra={`共 ${stats.count} 次作答`}>
+          <div className="grid grid-cols-3 divide-x divide-line-strong">
+            <Readout label="正确率" value={`${Math.round(stats.accuracy * 100)}%`} color="#60A5FA" />
+            <Readout label="解题步骤" value={stepsLabel(stats.steps)} sub={`完整度 ${Math.round(stats.steps * 100)}%`} />
+            <Readout label="信心自评" value={confidenceLabel(stats.confidence)} sub={`均值 ${Math.round(stats.confidence * 100)}%`} />
           </div>
-          <div className="mt-2 flex items-center justify-between rounded-2xl bg-muted px-3 py-2 text-[12px]">
-            <span className="inline-flex items-center gap-1 text-fg-2">
-              <Timer size={14} /> 作答用时 / 预期用时
-            </span>
-            <span className="font-semibold text-fg">
-              {Math.round(stats.timeRatio * 100)}% · {timeLabel(stats.timeRatio)}
-            </span>
-          </div>
-          <div className="mt-3 rounded-2xl border border-brand-500/20 bg-brand-600/5 p-3">
-            <div className="flex items-center gap-1.5 text-[12.5px] font-semibold text-brand-700 dark:text-brand-200">
-              <Info size={14} /> 诊断依据
+          <div className="mt-5">
+            <div className="flex items-center justify-between text-[12px]">
+              <span className="inline-flex items-center gap-1.5 text-fg-2">
+                <Timer size={14} className="text-accent" /> 作答用时 / 预期用时
+              </span>
+              <span className="font-mono font-bold text-fg">
+                {Math.round(stats.timeRatio * 100)}% <span className="font-sans font-semibold text-emerald-400">· {timeLabel(stats.timeRatio)}</span>
+              </span>
             </div>
-            <p className="mt-1 text-[12px] leading-relaxed text-fg-2">
+            <div className="hud-ticks relative mt-2 h-2">
+              <motion.div
+                className="absolute inset-y-0 left-0 bg-gradient-to-r from-[#1E5EFF] to-[#67E8F9] shadow-[0_0_12px_#3b82f6]"
+                initial={{ width: 0 }}
+                whileInView={{ width: `${Math.min(stats.timeRatio, 1) * 100}%` }}
+                viewport={{ once: true }}
+                transition={{ duration: 1 }}
+              />
+            </div>
+          </div>
+          <div className="relative mt-6 pl-3.5">
+            <span className="absolute inset-y-0 left-0 w-[2px] bg-brand-500 shadow-[0_0_10px_#3b82f6]" />
+            <div className="flex items-center gap-1.5 text-[13px] font-bold text-fg">
+              <Info size={14} className="text-accent" /> 诊断依据
+            </div>
+            <p className="mt-1.5 text-[12px] leading-relaxed text-fg-2">
               每次作答都会综合<b className="text-fg">答题步骤</b>、<b className="text-fg">作答用时</b>和<b className="text-fg">信心自评</b>计算证据分，而不只看对错：答对但信心很低会被视为不稳定，高信心答错会被标记为概念误区。
             </p>
-            <div className="mt-2 flex flex-wrap gap-1.5 text-[11px]">
-              {['结果 55%', '步骤 25%', '用时 10%', '信心 10%'].map((t) => (
-                <span key={t} className="rounded-full bg-surface px-2 py-0.5 font-medium text-fg-2">
-                  {t}
+            <div className="mt-3 flex h-1.5 gap-[3px]">
+              {WEIGHTS.map((w) => (
+                <span key={w.k} style={{ flexGrow: w.v, background: w.c, boxShadow: `0 0 8px ${w.c}` }} />
+              ))}
+            </div>
+            <div className="mt-2 flex justify-between text-[11px] text-fg-3">
+              {WEIGHTS.map((w) => (
+                <span key={w.k} className="inline-flex items-center gap-1">
+                  <span className="h-1.5 w-1.5 rotate-45" style={{ background: w.c }} />
+                  {w.k} <b className="font-mono text-fg-2">{w.v}%</b>
                 </span>
               ))}
             </div>
           </div>
-        </Card>
+        </HudSection>
 
-        <Card>
-          <SectionTitle title="待关注知识点" extra={<span className="text-[11px] text-fg-3">按掌握度排序</span>} />
-          <ul className="space-y-2">
-            {focusList.map((n) => (
-              <motion.li
-                key={n.id}
-                layout
-                onClick={() => setSelected(n.id)}
-                className={cn('flex cursor-pointer items-center gap-3 rounded-2xl p-2.5', n.id === TARGET_NODE ? 'bg-brand-600/8 ring-1 ring-brand-500/40' : 'bg-muted')}
-              >
-                <span className="w-9 text-center text-[16px] font-black tabular-nums" style={{ color: STATUS_META[nodes[n.id].status].color }}>
-                  {Math.round(nodes[n.id].mastery * 100)}
-                </span>
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-[13.5px] font-semibold text-fg">{n.name}</span>
-                    <StatusPill status={nodes[n.id].status} />
+        <HudSection index="02" en="Watch List" title="待关注知识点" extra="按掌握度排序">
+          <ul className="divide-y divide-line">
+            {focusList.map((n) => {
+              const st = nodes[n.id].status
+              const m = Math.round(nodes[n.id].mastery * 100)
+              const target = n.id === TARGET_NODE
+              return (
+                <motion.li key={n.id} layout onClick={() => setSelected(n.id)} className="relative flex cursor-pointer items-center gap-3 py-3">
+                  {target && <span className="absolute -left-4 inset-y-2 w-[3px] bg-brand-500 shadow-[0_0_12px_#3b82f6]" />}
+                  <span className="relative grid h-10 w-10 shrink-0 place-items-center">
+                    <svg viewBox="0 0 40 40" className="absolute inset-0 -rotate-90">
+                      <circle cx="20" cy="20" r="17" fill="none" stroke="var(--line-strong)" strokeWidth="2.5" />
+                      <circle cx="20" cy="20" r="17" fill="none" stroke={STATUS_META[st].color} strokeWidth="2.5" strokeLinecap="round" strokeDasharray={`${(m / 100) * 106.8} 106.8`} style={{ filter: `drop-shadow(0 0 3px ${STATUS_META[st].color})` }} />
+                    </svg>
+                    <span className="font-mono text-[12px] font-black" style={{ color: STATUS_META[st].color }}>
+                      {m}
+                    </span>
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-[13.5px] font-semibold text-fg">{n.name}</span>
+                      <StatusPill status={st} />
+                      {target && <span className="kicker text-[9px]">Target</span>}
+                    </div>
+                    <div className="mt-0.5 truncate text-[11.5px] text-fg-3">{reasons[n.id] ?? '继续保持练习'}</div>
                   </div>
-                  <div className="truncate text-[11.5px] text-fg-3">{reasons[n.id] ?? '继续保持练习'}</div>
-                </div>
-                <ArrowRight size={15} className="text-fg-3" />
-              </motion.li>
-            ))}
+                  <ArrowRight size={15} className="text-fg-3" />
+                </motion.li>
+              )
+            })}
           </ul>
-        </Card>
+        </HudSection>
 
         <Button className="w-full" onClick={() => navigate('/guide')}>
           下一步：针对「等价无穷小」分层引导 <ArrowRight size={17} />

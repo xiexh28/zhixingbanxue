@@ -208,6 +208,23 @@ button {
   background-size: 20px 20px;
 }
 
+.kicker-reveal {
+  animation: kicker-reveal 0.6s steps(14, end) both;
+}
+
+@keyframes kicker-reveal {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+.hud-ticks {
+  background-image: repeating-linear-gradient(90deg, var(--line-strong) 0 1px, transparent 1px 6px);
+}
+
 .flow-dash {
   stroke-dasharray: 5 5;
   animation: flow-dash 1.2s linear infinite;
@@ -274,6 +291,7 @@ button {
     display: none;
   }
   .node-halo,
+  .kicker-reveal,
   .flow-dash,
   .pulse-ring {
     animation: none;
