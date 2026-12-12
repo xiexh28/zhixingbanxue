@@ -213,7 +213,7 @@ export function PageHeader({ title, subtitle, back = true, right }: { title: str
     else navigate('/')
   }
   return (
-    <header className="sticky top-0 z-20 bg-gradient-to-b from-[var(--bg)] via-[var(--bg)]/90 to-transparent px-4 pb-3 pt-[calc(var(--safe-top)+10px)]">
+    <header className="sticky top-0 z-20 border-b border-line bg-[color-mix(in_srgb,var(--bg)_86%,transparent)] px-4 pb-3 pt-[calc(var(--safe-top)+10px)] backdrop-blur-md">
       <div className="flex min-h-11 items-center gap-2.5">
         {back && (
           <motion.button whileTap={{ scale: 0.9 }} onClick={goBack} className="grid h-9 w-9 shrink-0 place-items-center rounded-[3px] border border-line bg-surface text-fg" aria-label="返回">

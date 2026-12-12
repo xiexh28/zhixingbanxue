@@ -268,6 +268,12 @@ export function KnowledgeGraph({
             <path d="M 0 1 L 9 5 L 0 9 z" fill={c} />
           </marker>
         ))}
+        {(Object.keys(STATUS_META) as Status[]).map((st) => (
+          <radialGradient key={st} id={`halo-${st}-${subsetKey}`}>
+            <stop offset="0.45" stopColor={STATUS_META[st].color} stopOpacity={dark ? 0.5 : 0.3} />
+            <stop offset="1" stopColor={STATUS_META[st].color} stopOpacity={0} />
+          </radialGradient>
+        ))}
         <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
           <feGaussianBlur stdDeviation="4" result="b" />
           <feMerge>
@@ -277,7 +283,7 @@ export function KnowledgeGraph({
         </filter>
       </defs>
 
-      {simLinks.map((l) => {
+      {simLinks.map((l, li) => {
         const s = byId.get(l.sid)!
         const t = byId.get(l.tid)!
         const dx = (t.x ?? 0) - (s.x ?? 0)
@@ -293,23 +299,33 @@ export function KnowledgeGraph({
         const weak = sStatus === 'weak' && revealed >= simNodes.length
         const hl = selectedId && (l.sid === selectedId || l.tid === selectedId)
         const kind = hl ? 'arrow-hl' : weak ? 'arrow-weak' : 'arrow'
+        const beam = revealed >= simNodes.length && (hl || !weak)
+        const beamColor = hl ? (dark ? '#BFDBFE' : '#1E5EFF') : dark ? '#E0F2FE' : '#3B82F6'
+        const beamStyle = { animationDuration: hl ? '1.2s' : '2.6s', animationDelay: `${-((li * 0.61) % 2.6)}s` }
         return (
-          <line
-            key={`${l.sid}-${l.tid}`}
-            x1={x1}
-            y1={y1}
-            x2={x2}
-            y2={y2}
-            stroke={hl ? '#1E5EFF' : weak ? '#EF4444' : lineColor}
-            strokeWidth={hl ? 2.2 : 1.5}
-            strokeOpacity={weak && !hl ? 0.75 : 1}
-            className={weak && !hl ? 'flow-dash' : undefined}
-            markerEnd={`url(#${kind}-${subsetKey})`}
-          />
+          <g key={`${l.sid}-${l.tid}`}>
+            <line
+              x1={x1}
+              y1={y1}
+              x2={x2}
+              y2={y2}
+              stroke={hl ? '#1E5EFF' : weak ? '#EF4444' : lineColor}
+              strokeWidth={hl ? 2.2 : 1.5}
+              strokeOpacity={weak && !hl ? 0.75 : 1}
+              className={weak && !hl ? 'flow-dash' : undefined}
+              markerEnd={`url(#${kind}-${subsetKey})`}
+            />
+            {beam && (
+              <g style={{ pointerEvents: 'none' }}>
+                <line x1={x1} y1={y1} x2={x2} y2={y2} pathLength={100} stroke={beamColor} strokeWidth={6} strokeOpacity={0.22} strokeLinecap="round" className="energy-beam" style={beamStyle} />
+                <line x1={x1} y1={y1} x2={x2} y2={y2} pathLength={100} stroke={beamColor} strokeWidth={1.8} strokeLinecap="round" className="energy-beam" style={beamStyle} />
+              </g>
+            )}
+          </g>
         )
       })}
 
-      {simNodes.map((n) => {
+      {simNodes.map((n, ni) => {
         const visible = revealOrder.indexOf(n.id) < revealed
         const st: Status = overrides?.[n.id] ?? nodeStates[n.id].status
         const meta = STATUS_META[st]
@@ -328,6 +344,14 @@ export function KnowledgeGraph({
             onPointerDown={(e) => onNodeDown(e, n)}
             style={{ cursor: 'pointer' }}
           >
+            {visible && (
+              <circle
+                r={n.r * 1.85}
+                fill={`url(#halo-${st}-${subsetKey})`}
+                className="node-halo"
+                style={{ pointerEvents: 'none', animationDelay: `${-((ni * 0.47) % 3.2)}s` }}
+              />
+            )}
             {visible && (st === 'weak' || st === 'retesting' || n.id === focusId) && (
               <circle r={n.r} fill="none" stroke={color} strokeWidth={2} className="pulse-ring" />
             )}
@@ -365,6 +389,13 @@ export function KnowledgeGraph({
                 </tspan>
               ))}
             </text>
+            {n.id === focusId && visible && (
+              <g className="orbit-spark" style={{ pointerEvents: 'none' }}>
+                <circle cx={n.r + 9} r={5.5} fill="#60A5FA" opacity={0.35} />
+                <circle cx={n.r + 9} r={2.4} fill="#FFFFFF" />
+                <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="3.4s" repeatCount="indefinite" />
+              </g>
+            )}
             {n.id === focusId && visible && (
               <g transform={`translate(0,${n.r + 17})`} style={{ pointerEvents: 'none' }}>
                 <rect x={-27} y={-9} width={54} height={17} rx={8.5} fill="#1E5EFF" />

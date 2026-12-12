@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { Navigate, Route, Routes, useLocation } from 'react-router'
 import { AppShell } from './components/layout'
+import { WarpLayer } from './components/fx/WarpLayer'
 import Home from './pages/Home'
 import Start from './pages/Start'
 import MapPage from './pages/MapPage'
@@ -38,6 +39,7 @@ export default function App() {
           </Routes>
         </motion.div>
       </AnimatePresence>
+      <WarpLayer />
     </AppShell>
   )
 }

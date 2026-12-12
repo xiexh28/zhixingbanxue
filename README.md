@@ -95,6 +95,8 @@ src/
 - [Zustand](https://github.com/pmndrs/zustand)（MIT）
 - [Framer Motion](https://github.com/motiondivision/motion)（MIT）
 - [Magic UI](https://github.com/magicuidesign/magicui)（MIT）、[clsx](https://github.com/lukeed/clsx)（MIT）、[tailwind-merge](https://github.com/dcastil/tailwind-merge)（MIT）
+- [React Bits](https://github.com/DavidHDev/react-bits) 的 Galaxy 组件（MIT + Commons Clause）
+- [canvas-confetti](https://github.com/catdad/canvas-confetti)（ISC）
 - [Apache ECharts](https://github.com/apache/echarts)（Apache-2.0）及 [ZRender](https://github.com/ecomfe/zrender)（BSD-3-Clause）
 - [KaTeX](https://github.com/KaTeX/KaTeX)（MIT）
 - [d3-force](https://github.com/d3/d3-force)（ISC）

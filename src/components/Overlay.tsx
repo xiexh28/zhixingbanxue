@@ -1,3 +1,4 @@
+import confetti from 'canvas-confetti'
 import { AnimatePresence, motion, useDragControls } from 'framer-motion'
 import { X } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
@@ -154,10 +155,12 @@ export function burstAt(el: Element | null, opts?: { count?: number; colors?: st
 /** 覆盖在手机屏幕上的粒子画布，只在有粒子时运行动画 */
 export function ParticleLayer() {
   const ref = useRef<HTMLCanvasElement>(null)
+  const confettiRef = useRef<HTMLCanvasElement>(null)
 
   useEffect(() => {
     const canvas = ref.current!
     const ctx = canvas.getContext('2d')!
+    const shoot = confetti.create(confettiRef.current!, { resize: true, useWorker: false, disableForReducedMotion: true })
     let particles: Particle[] = []
     let rings: Ring[] = []
     let raf = 0
@@ -239,14 +242,26 @@ export function ParticleLayer() {
       }
       rings.push({ x, y, r: 10, life: 1, color: '#22C55E' }, { x, y, r: 0, life: 0.85, color: '#3B82F6' })
       if (!raf) raf = requestAnimationFrame(loop)
+      if (count >= 120) {
+        const origin = { x: x / r.width, y: y / r.height }
+        void shoot({ origin, colors, particleCount: 60, spread: 360, startVelocity: 26, gravity: 0.55, ticks: 170, scalar: 1.15, shapes: ['star'] })
+        void shoot({ origin: { x: 0, y: 0.8 }, angle: 62, spread: 50, startVelocity: 58, particleCount: 55, colors, ticks: 220 })
+        void shoot({ origin: { x: 1, y: 0.8 }, angle: 118, spread: 50, startVelocity: 58, particleCount: 55, colors, ticks: 220 })
+      }
     }
     window.addEventListener('zx-burst', onBurst)
     return () => {
       window.removeEventListener('zx-burst', onBurst)
       ro.disconnect()
       cancelAnimationFrame(raf)
+      shoot.reset()
     }
   }, [])
 
-  return <canvas ref={ref} className="pointer-events-none absolute inset-0 z-[70] h-full w-full" />
+  return (
+    <>
+      <canvas ref={confettiRef} className="pointer-events-none absolute inset-0 z-[70] h-full w-full" />
+      <canvas ref={ref} className="pointer-events-none absolute inset-0 z-[70] h-full w-full" />
+    </>
+  )
 }

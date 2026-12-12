@@ -125,8 +125,15 @@ export function HyperText({
   // Handle scramble animation
   useEffect(() => {
     let animationFrameId: number | null = null
+    let fallbackId: number | null = null
+    // 移动端可能暂停 rAF，中断或超时都要落回原文字
+    const settle = () => setDisplayText(children.split(""))
 
     if (isAnimating) {
+      fallbackId = window.setTimeout(() => {
+        settle()
+        setIsAnimating(false)
+      }, duration + 300)
       const maxIterations = children.length
       const startTime = performance.now()
 
@@ -149,6 +156,7 @@ export function HyperText({
         if (progress < 1) {
           animationFrameId = requestAnimationFrame(animate)
         } else {
+          settle()
           setIsAnimating(false)
         }
       }
@@ -160,6 +168,10 @@ export function HyperText({
       if (animationFrameId !== null) {
         cancelAnimationFrame(animationFrameId)
       }
+      if (fallbackId !== null) {
+        window.clearTimeout(fallbackId)
+      }
+      settle()
     }
   }, [children, duration, isAnimating, characterSet])
 

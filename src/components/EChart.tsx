@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef } from 'react'
 import * as echarts from 'echarts/core'
-import { LineChart, RadarChart, ScatterChart, BarChart } from 'echarts/charts'
+import { LineChart, RadarChart, ScatterChart, BarChart, EffectScatterChart } from 'echarts/charts'
 import {
   GridComponent,
   LegendComponent,
@@ -17,6 +17,7 @@ echarts.use([
   LineChart,
   RadarChart,
   ScatterChart,
+  EffectScatterChart,
   BarChart,
   GridComponent,
   LegendComponent,

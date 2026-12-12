@@ -1,10 +1,12 @@
 import { motion } from 'framer-motion'
 import { ArrowRight, Check, Hand, Play, Star } from 'lucide-react'
 import { useNavigate } from 'react-router'
+import { warpTo } from '../components/fx/WarpLayer'
 import { Footer, OrbitMark, Page, ThemeToggle } from '../components/layout'
 import { BorderBeam } from '../components/magicui/border-beam'
 import { Meteors } from '../components/magicui/meteors'
 import { NumberTicker } from '../components/magicui/number-ticker'
+import Galaxy from '../components/reactbits/Galaxy'
 import { StarField } from '../components/StarField'
 import { Button, Card, SectionTitle, StatusPill, cn } from '../components/ui'
 import { COURSE, NODES, TARGET_NODE, nodeById } from '../data/course'
@@ -34,7 +36,7 @@ const POS = [22, 72, 26, 70, 30]
 function Planet({ i, size = 76 }: { i: number; size?: number }) {
   const p = PLANETS[i]
   return (
-    <span className="relative block" style={{ width: size, height: size }}>
+    <span data-planet className="relative block" style={{ width: size, height: size }}>
       <span
         className="absolute inset-0 rounded-full"
         style={{
@@ -55,7 +57,6 @@ function Planet({ i, size = 76 }: { i: number; size?: number }) {
 }
 
 function QuestMap() {
-  const navigate = useNavigate()
   const completed = useAppStore((s) => s.completed)
   const next = nextStep(completed)
   const height = ROW * STEPS.length + 50
@@ -84,7 +85,7 @@ function QuestMap() {
             animate={{ opacity: 1, scale: 1 }}
             transition={{ delay: 0.1 + i * 0.1, type: 'spring', stiffness: 260, damping: 18 }}
             whileTap={{ scale: 0.94 }}
-            onClick={() => navigate(s.path)}
+            onClick={(e) => warpTo(s.path, e.currentTarget.querySelector('[data-planet]'))}
             className="absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center"
             style={{ left: `${POS[i]}%`, top: TOP + i * ROW }}
           >
@@ -149,6 +150,21 @@ export default function Home() {
           transition={{ duration: 0.5 }}
           className="relative overflow-hidden rounded-[28px] border border-white/10 bg-[radial-gradient(120%_90%_at_50%_100%,#1442c9_0%,#0a1f6b_45%,#040b26_100%)] shadow-[0_6px_0_#06123a,0_26px_50px_-20px_rgba(30,94,255,0.8)]"
         >
+          <div className="pointer-events-none absolute inset-0">
+            <Galaxy
+              focal={[0.5, 0.4]}
+              starColors={['#FFFFFF', '#BFDBFE', '#7DD3FC', '#FDE68A']}
+              density={1.1}
+              glowIntensity={0.4}
+              twinkleIntensity={0.6}
+              starSpeed={0.35}
+              speed={0.7}
+              rotationSpeed={0.03}
+              repulsionStrength={1.5}
+              layers={4}
+              dpr={1.25}
+            />
+          </div>
           <Meteors number={10} minDuration={4} maxDuration={9} className="bg-sky-200 [&>div]:from-sky-200" />
           <StarField className="relative block h-[300px] w-full" />
           <div className="pointer-events-none absolute inset-x-0 top-0 bg-gradient-to-b from-[#040b26] via-[#040b26]/60 to-transparent p-4 pb-10">
@@ -179,7 +195,7 @@ export default function Home() {
           <BorderBeam size={90} duration={7} colorFrom="#7dd3fc" colorTo="#1e5eff" borderWidth={1.5} />
         </motion.div>
 
-        <Button className="mt-5 w-full py-4 text-[17px]" onClick={() => navigate(next?.path ?? '/insights')}>
+        <Button className="mt-5 w-full py-4 text-[17px]" onClick={(e) => warpTo(next?.path ?? '/insights', e.currentTarget)}>
           {next ? (completed.length ? `继续闯关：${next.name}` : '开始一次完整学习') : '闭环已完成，查看学情洞察'}
           <ArrowRight size={19} />
         </Button>
