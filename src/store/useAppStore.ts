@@ -18,13 +18,6 @@ import { createSeed } from '../data/course'
 import { createSeedEvents, ERROR_HISTORY } from '../data/events'
 import { evidenceScore, statusOf, updateMastery } from '../lib/mastery'
 
-export interface LlmConfig {
-  enabled: boolean
-  baseUrl: string
-  apiKey: string
-  model: string
-}
-
 export type MapFx = { kind: 'reveal'; at: number } | { kind: 'levelup'; nodeId: NodeId; from: Status; to: Status; at: number }
 
 export interface TransferState {
@@ -73,9 +66,7 @@ interface LearningData {
 
 interface AppState extends LearningData {
   theme: 'light' | 'dark'
-  llm: LlmConfig
   toggleTheme: () => void
-  setLlm: (p: Partial<LlmConfig>) => void
   setScenario: (s: Scenario) => void
   markSynced: () => void
   recordAttempt: (input: AttemptInput) => AttemptResult
@@ -136,11 +127,9 @@ export const useAppStore = create<AppState>()(
   persist(
     (set, get) => ({
       ...createLearningData(),
-      theme: 'light',
-      llm: { enabled: false, baseUrl: 'https://api.openai.com/v1', apiKey: '', model: 'gpt-4o-mini' },
+      theme: 'dark',
 
       toggleTheme: () => set((s) => ({ theme: s.theme === 'dark' ? 'light' : 'dark' })),
-      setLlm: (p) => set((s) => ({ llm: { ...s.llm, ...p } })),
       setScenario: (scenario) => set({ scenario }),
       markSynced: () => set({ synced: true }),
 
@@ -259,7 +248,15 @@ export const useAppStore = create<AppState>()(
     }),
     {
       name: 'zhixue-demo',
-      version: 1,
+      version: 2,
+      migrate: (persisted, version) => {
+        const s = { ...(persisted as Record<string, unknown>) }
+        if (version < 2) {
+          delete s.llm
+          s.theme = 'dark'
+        }
+        return s as unknown as AppState
+      },
       partialize: (s) => {
         const { mapFx: _fx, ...rest } = s
         void _fx

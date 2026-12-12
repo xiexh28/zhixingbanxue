@@ -78,7 +78,6 @@ export interface ChatMessage {
   verdict?: Verdict
   hintLevel?: number
   createdAt: number
-  source?: 'script' | 'llm'
 }
 
 export interface TraceStep {

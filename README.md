@@ -42,8 +42,8 @@
 - **认知校准图**：对比每个知识点的信心自评和实际正确率，找出「以为会、其实不会」和「其实会、但不够自信」的知识点。
 - **学情洞察**：掌握度雷达图（与两周前对比）和学习成长时间轴。
 - **间隔复习**：基于遗忘曲线安排第 1、2、4、7、15 天的复习，可一键加入复习计划。
-- **暗色与亮色主题**，玻璃拟态界面，移动端优先，桌面端以手机外框居中显示。
-- **可选接入大模型**：在「我的」页面填写 OpenAI 兼容接口的 Base URL、API Key 和模型名后，分层引导中自由输入的步骤会交给大模型判断。API Key 只保存在浏览器 localStorage 中。不填写时使用内置的模拟数据和引导脚本，离线也能完整演示。
+- **星际闯关首页**：五个学习环节以星球航线呈现，配合学习伙伴吉祥物引导。
+- **暗色与亮色主题**，移动端优先，桌面端以手机外框居中显示。内置完整的模拟数据和引导脚本，离线也能完整演示。
 
 ## 演示说明
 
@@ -55,7 +55,7 @@
 
 - Vite + React + TypeScript
 - Tailwind CSS（主题变量、玻璃拟态样式）
-- Framer Motion（页面转场与状态动画）
+- Framer Motion（页面转场与状态动画）、[Magic UI](https://github.com/magicuidesign/magicui) 动效组件
 - Apache ECharts（掌握度曲线、雷达图、校准图、遗忘曲线）
 - d3-force（知识地图布局）与 Canvas（3D 星图）
 - KaTeX（公式渲染）
@@ -94,6 +94,7 @@ src/
 - [React Router](https://github.com/remix-run/react-router)（MIT）
 - [Zustand](https://github.com/pmndrs/zustand)（MIT）
 - [Framer Motion](https://github.com/motiondivision/motion)（MIT）
+- [Magic UI](https://github.com/magicuidesign/magicui)（MIT）、[clsx](https://github.com/lukeed/clsx)（MIT）、[tailwind-merge](https://github.com/dcastil/tailwind-merge)（MIT）
 - [Apache ECharts](https://github.com/apache/echarts)（Apache-2.0）及 [ZRender](https://github.com/ecomfe/zrender)（BSD-3-Clause）
 - [KaTeX](https://github.com/KaTeX/KaTeX)（MIT）
 - [d3-force](https://github.com/d3/d3-force)（ISC）

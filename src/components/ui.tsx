@@ -14,20 +14,37 @@ export function hexA(hex: string, a: number) {
 
 export const useIsDark = () => useAppStore((s) => s.theme === 'dark')
 
+const CORNER_POS = {
+  tl: 'left-0 top-0 border-l-[1.5px] border-t-[1.5px]',
+  tr: 'right-0 top-0 border-r-[1.5px] border-t-[1.5px]',
+  bl: 'bottom-0 left-0 border-b-[1.5px] border-l-[1.5px]',
+  br: 'bottom-0 right-0 border-b-[1.5px] border-r-[1.5px]',
+}
+
+export function Corners({ which = ['tl', 'br'], color, size = 10 }: { which?: (keyof typeof CORNER_POS)[]; color?: string; size?: number }) {
+  return (
+    <span aria-hidden className="pointer-events-none absolute -inset-px z-[1]">
+      {which.map((k) => (
+        <span key={k} className={cn('absolute', CORNER_POS[k])} style={{ width: size, height: size, borderColor: color ?? 'var(--tick)' }} />
+      ))}
+    </span>
+  )
+}
+
 export function Card({ className, children, ...rest }: HTMLAttributes<HTMLDivElement>) {
   return (
-    <div className={cn('glass rounded-3xl p-4', className)} {...rest}>
+    <div className={cn('glass relative rounded-3xl p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.07)]', className)} {...rest}>
       {children}
     </div>
   )
 }
 
 const VARIANTS = {
-  primary: 'brand-gradient text-white shadow-[0_10px_24px_-10px_rgba(30,94,255,0.8)]',
-  soft: 'bg-brand-600/10 text-brand-600 dark:bg-brand-400/15 dark:text-brand-300',
-  ghost: 'glass text-fg',
-  success: 'bg-gradient-to-br from-emerald-500 to-green-500 text-white shadow-[0_10px_24px_-10px_rgba(34,197,94,0.8)]',
-  danger: 'bg-red-500 text-white shadow-[0_10px_24px_-10px_rgba(239,68,68,0.8)]',
+  primary: 'bg-gradient-to-b from-[#4f8fff] to-[#1e5eff] text-white shadow-[0_4px_0_#0b37a3,0_14px_26px_-10px_rgba(30,94,255,0.85)] active:translate-y-[2px] active:shadow-[0_2px_0_#0b37a3]',
+  soft: 'border border-brand-500/35 bg-brand-600/8 text-brand-600 dark:bg-brand-400/10 dark:text-brand-300',
+  ghost: 'border border-line bg-surface text-fg shadow-[0_3px_0_var(--line-strong)]',
+  success: 'bg-gradient-to-b from-emerald-400 to-emerald-500 text-white shadow-[0_4px_0_#0b7a3b,0_14px_26px_-10px_rgba(34,197,94,0.8)]',
+  danger: 'bg-gradient-to-b from-red-400 to-red-500 text-white shadow-[0_4px_0_#a51d1d]',
 }
 
 export function Button({
@@ -40,7 +57,7 @@ export function Button({
     <motion.button
       whileTap={{ scale: 0.96 }}
       className={cn(
-        'inline-flex items-center justify-center gap-1.5 rounded-2xl px-4 py-3 text-[15px] font-semibold transition-opacity disabled:cursor-not-allowed disabled:opacity-45',
+        'inline-flex items-center justify-center gap-1.5 rounded-2xl px-4 py-3 text-[15px] font-bold tracking-wide transition-[opacity,transform] disabled:cursor-not-allowed disabled:opacity-45',
         VARIANTS[variant],
         className,
       )}
@@ -53,12 +70,11 @@ export function Button({
 
 export function SectionTitle({ icon, title, extra, className }: { icon?: ReactNode; title: string; extra?: ReactNode; className?: string }) {
   return (
-    <div className={cn('mb-3 flex items-center justify-between', className)}>
-      <div className="flex items-center gap-2 text-[15px] font-bold text-fg">
-        {icon && <span className="grid h-7 w-7 place-items-center rounded-xl bg-brand-600/10 text-brand-600 dark:bg-brand-400/15 dark:text-brand-300">{icon}</span>}
-        {title}
-      </div>
-      {extra}
+    <div className={cn('mb-3 flex items-center gap-2', className)}>
+      {icon && <span className="grid shrink-0 place-items-center text-accent">{icon}</span>}
+      <span className="shrink-0 text-[15px] font-bold tracking-wide text-fg">{title}</span>
+      <span className="h-px min-w-4 flex-1 bg-gradient-to-r from-line-strong to-transparent" />
+      {extra && <div className="shrink-0">{extra}</div>}
     </div>
   )
 }
@@ -68,10 +84,10 @@ export function StatusPill({ status, className }: { status: Status; className?: 
   const dark = useIsDark()
   return (
     <span
-      className={cn('inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold', className)}
-      style={{ background: hexA(m.color, dark ? 0.2 : 0.14), color: dark ? m.soft : m.text }}
+      className={cn('inline-flex items-center gap-1.5 rounded-[2px] border px-1.5 py-[1px] text-[11px] font-semibold', className)}
+      style={{ borderColor: hexA(m.color, 0.5), background: hexA(m.color, dark ? 0.12 : 0.08), color: dark ? m.soft : m.text }}
     >
-      <span className="h-1.5 w-1.5 rounded-full" style={{ background: m.color }} />
+      <span className="h-1.5 w-1.5 rotate-45" style={{ background: m.color, boxShadow: `0 0 6px ${m.color}` }} />
       {m.label}
     </span>
   )
@@ -83,7 +99,7 @@ export function StatusLegend({ withRetest }: { withRetest?: boolean }) {
     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-fg-2">
       {list.map((s) => (
         <span key={s} className="inline-flex items-center gap-1">
-          <span className="h-2.5 w-2.5 rounded-full" style={{ background: STATUS_META[s].color }} />
+          <span className="h-2 w-2 rotate-45" style={{ background: STATUS_META[s].color }} />
           {STATUS_META[s].label}
         </span>
       ))}
@@ -97,10 +113,8 @@ export function Chip({ active, children, onClick, className }: { active?: boolea
       whileTap={{ scale: 0.95 }}
       onClick={onClick}
       className={cn(
-        'rounded-full border px-3 py-1.5 text-[13px] font-medium transition-colors',
-        active
-          ? 'border-brand-600 bg-brand-600 text-white shadow-[0_6px_16px_-8px_rgba(30,94,255,0.9)]'
-          : 'border-line bg-surface text-fg-2',
+        'rounded-[3px] border px-3 py-1.5 text-[13px] font-medium transition-colors',
+        active ? 'border-brand-500 bg-brand-600/12 text-brand-600 dark:bg-brand-400/15 dark:text-brand-200' : 'border-line bg-surface text-fg-2',
         className,
       )}
     >
@@ -111,10 +125,10 @@ export function Chip({ active, children, onClick, className }: { active?: boolea
 
 export function Stat({ label, value, sub, icon }: { label: string; value: ReactNode; sub?: ReactNode; icon?: ReactNode }) {
   return (
-    <div className="flex flex-col items-center gap-1 rounded-2xl bg-muted px-2 py-3 text-center">
-      {icon && <span className="text-brand-600 dark:text-brand-300">{icon}</span>}
+    <div className="flex flex-col items-center gap-1 rounded-[3px] border border-line bg-muted px-2 py-3 text-center">
+      {icon && <span className="text-accent">{icon}</span>}
       <span className="text-[11px] text-fg-3">{label}</span>
-      <span className="text-[17px] font-bold leading-none text-fg">{value}</span>
+      <span className="font-mono text-[18px] font-bold leading-none tracking-tight text-fg">{value}</span>
       {sub && <span className="text-[10px] text-fg-3">{sub}</span>}
     </div>
   )

@@ -12,6 +12,8 @@ export const RUNTIME_CREDITS: Credit[] = [
   { name: 'React Router', pkg: 'react-router', version: '8.5', license: 'MIT', use: 'HashRouter 页面路由', url: 'https://github.com/remix-run/react-router' },
   { name: 'Zustand', pkg: 'zustand', version: '5.1', license: 'MIT', use: '全局状态管理与 localStorage 持久化', url: 'https://github.com/pmndrs/zustand' },
   { name: 'Framer Motion', pkg: 'framer-motion', version: '15.0', license: 'MIT', use: '页面转场、弹出面板与状态动画', url: 'https://github.com/motiondivision/motion' },
+  { name: 'Magic UI', pkg: 'magicui（源码引入）', version: '2026', license: 'MIT', use: '边框流光、流星、数字滚动、字符解码、粒子背景等动效组件', url: 'https://github.com/magicuidesign/magicui' },
+  { name: 'clsx / tailwind-merge', pkg: 'clsx / tailwind-merge', version: '2.1 / 3.7', license: 'MIT', use: 'Magic UI 组件的类名合并', url: 'https://github.com/dcastil/tailwind-merge' },
   { name: 'Apache ECharts', pkg: 'echarts', version: '6.1', license: 'Apache-2.0', use: '掌握度曲线、雷达图、认知校准图、遗忘曲线', url: 'https://github.com/apache/echarts' },
   { name: 'ZRender', pkg: 'zrender', version: '6.1', license: 'BSD-3-Clause', use: 'ECharts 的底层渲染引擎', url: 'https://github.com/ecomfe/zrender' },
   { name: 'KaTeX', pkg: 'katex', version: '0.19', license: 'MIT', use: '数学公式渲染（含 KaTeX 字体）', url: 'https://github.com/KaTeX/KaTeX' },

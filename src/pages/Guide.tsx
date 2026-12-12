@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowRight, BrainCircuit, ChevronDown, ChevronRight, Cpu, Lightbulb, PencilLine, RotateCcw, SendHorizonal, Sparkles, Timer } from 'lucide-react'
+import { ArrowRight, BrainCircuit, ChevronDown, ChevronRight, Lightbulb, PencilLine, RotateCcw, SendHorizonal, Sparkles, Timer } from 'lucide-react'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { FlowStepper, Page, PageHeader } from '../components/layout'
@@ -8,7 +8,6 @@ import { RichText, Tex } from '../components/Tex'
 import { TypeRich } from '../components/Typewriter'
 import { Button, Card, cn, formatDuration } from '../components/ui'
 import { GUIDE_PROBLEM, HINTS, STAGES, matchFreeText, type GuideReply } from '../data/guide'
-import { evaluateWithLlm, llmReady } from '../lib/llm'
 import { confidenceText } from '../lib/mastery'
 import { ERROR_META } from '../lib/status'
 import { useAppStore } from '../store/useAppStore'
@@ -202,11 +201,6 @@ function AiBubble({ msg, animate, onDone }: { msg: ChatMessage; animate: boolean
             </div>
           </motion.div>
         )}
-        {msg.source === 'llm' && (
-          <div className="mt-1.5 inline-flex items-center gap-1 text-[10px] text-fg-3">
-            <Cpu size={11} /> 由已配置的大模型生成
-          </div>
-        )}
       </div>
     </motion.div>
   )
@@ -291,7 +285,6 @@ function Summary({ elapsed }: { elapsed: number }) {
 
 export default function Guide() {
   const guide = useAppStore((s) => s.guide)
-  const llm = useAppStore((s) => s.llm)
   const startGuide = useAppStore((s) => s.startGuide)
   const [busy, setBusy] = useState(false)
   const [doneIds, setDoneIds] = useState<Set<string>>(new Set())
@@ -301,7 +294,6 @@ export default function Guide() {
   const dockRef = useRef<HTMLDivElement>(null)
   const mountedAt = useRef(Date.now())
   const elapsed = useElapsed(guide.startedAt, guide.endedAt)
-  const useLlm = llmReady(llm)
 
   const lastAi = [...guide.messages].reverse().find((m) => m.role === 'ai')
   const isAnimated = (m: ChatMessage) => m.createdAt >= mountedAt.current - 50
@@ -338,20 +330,8 @@ export default function Guide() {
     store.addMessage({ role: 'user', text })
     const g = store.guide
     const stageIdx = g.stage
-    let reply: GuideReply
-    let source: ChatMessage['source'] = 'script'
-    const t0 = Date.now()
-    if (preset) reply = preset
-    else if (useLlm) {
-      try {
-        reply = await evaluateWithLlm(llm, { stage: STAGES[stageIdx], stageIndex: stageIdx, hintLevel: g.hintLevel, history: g.messages, input: text })
-        source = 'llm'
-      } catch (e) {
-        toast('大模型调用失败，已切换为内置引导', String((e as Error).message).slice(0, 80), 'warn')
-        reply = matchFreeText(stageIdx, text)
-      }
-    } else reply = matchFreeText(stageIdx, text)
-    await sleep(Math.max(0, 750 - (Date.now() - t0)))
+    const reply: GuideReply = preset ?? matchFreeText(stageIdx, text)
+    await sleep(750)
 
     let hintLevel = g.hintLevel
     let wrongAt = g.wrongAtStage
@@ -390,7 +370,6 @@ export default function Guide() {
       thinking: reply.thinking,
       verdict: reply.verdict,
       hintLevel: hintLevel > g.hintLevel ? hintLevel : undefined,
-      source,
     })
     store.patchGuide({ hintLevel, stage: finished ? stageIdx : next, wrongAtStage: advance ? 0 : wrongAt })
     if (finished) {
@@ -413,7 +392,7 @@ export default function Guide() {
     <Page>
       <PageHeader
         title="分层引导答疑"
-        subtitle={useLlm ? '苏格拉底式引导 · 已接入大模型' : '苏格拉底式引导 · 内置引导脚本'}
+        subtitle="苏格拉底式引导 · 不直接给答案"
         right={
           guide.phase !== 'idle' && (
             <span className={cn('glass inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[12.5px] font-semibold tabular-nums', guide.phase === 'done' ? 'text-emerald-500' : 'text-fg')}>
