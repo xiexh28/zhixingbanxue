@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion'
-import { Check, ChevronLeft, FolderGit2, Home, Moon, Network, Radar, Sparkles, Sun, UserRound } from 'lucide-react'
+import { Check, ChevronLeft, FolderGit2, Home, Moon, Network, Radar, Rocket, Sun, UserRound } from 'lucide-react'
 import { useEffect, type ReactNode } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { useAppStore } from '../store/useAppStore'
@@ -181,7 +181,7 @@ function BottomNav() {
                   <span className="absolute left-1/2 top-0 h-[7px] w-[7px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-cyan-300 shadow-[0_0_10px_2px_rgba(103,232,249,0.8)]" />
                 </span>
                 <span className="brand-gradient relative grid h-full w-full place-items-center rounded-full text-white shadow-[0_0_28px_-4px_rgba(59,130,246,0.95)] ring-[3px] ring-[var(--bg)]">
-                  <Sparkles size={22} />
+                  <Rocket size={22} />
                 </span>
               </span>
               <span className="mt-2 text-[10.5px] font-semibold tracking-wide text-accent">{next ? next.name : '回顾成果'}</span>

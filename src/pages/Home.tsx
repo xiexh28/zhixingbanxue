@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion'
-import { ArrowRight, Check, GraduationCap, Hand, Layers3, Lightbulb, Play, Star } from 'lucide-react'
+import { ArrowRight, Check, Hand, Play, Star } from 'lucide-react'
 import { useNavigate } from 'react-router'
 import { Footer, OrbitMark, Page, ThemeToggle } from '../components/layout'
 import { BorderBeam } from '../components/magicui/border-beam'
@@ -14,9 +14,9 @@ import { useAppStore } from '../store/useAppStore'
 import type { Status } from '../types'
 
 const FEATURES = [
-  { icon: GraduationCap, title: '面向对象', desc: '本科生、硕士生及博士生' },
-  { icon: Layers3, title: '核心场景', desc: '课程预习、课后复习、考前查漏补缺' },
-  { icon: Lightbulb, title: '关键创新', desc: '结合答题步骤、作答用时与信心自评，动态识别薄弱点' },
+  { title: '面向对象', desc: '本科生、硕士生及博士生' },
+  { title: '核心场景', desc: '课程预习、课后复习、考前查漏补缺' },
+  { title: '关键创新', desc: '结合答题步骤、作答用时与信心自评，动态识别薄弱点' },
 ]
 
 const PLANETS = [
@@ -153,7 +153,7 @@ export default function Home() {
           <StarField className="relative block h-[300px] w-full" />
           <div className="pointer-events-none absolute inset-x-0 top-0 bg-gradient-to-b from-[#040b26] via-[#040b26]/60 to-transparent p-4 pb-10">
             <span className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/10 px-2.5 py-1 text-[11px] font-semibold text-white">
-              ✦ 个人知识星图 · {COURSE.chapter}
+              个人知识星图 · {COURSE.chapter}
             </span>
             <h2 className="mt-2.5 text-[23px] font-black leading-snug tracking-wide text-white">
               不止给出答案
@@ -224,19 +224,17 @@ export default function Home() {
 
         <section className="mt-6">
           <SectionTitle title="产品定位" />
-          <div className="grid grid-cols-1 gap-2.5">
-            {FEATURES.map((f) => (
-              <div key={f.title} className="glass flex items-center gap-3 rounded-2xl p-3">
-                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-brand-600/12 text-accent">
-                  <f.icon size={18} />
-                </span>
-                <div>
-                  <div className="text-[13.5px] font-bold text-fg">{f.title}</div>
-                  <div className="text-[12px] text-fg-2">{f.desc}</div>
+          <ol className="glass divide-y divide-line overflow-hidden rounded-[22px]">
+            {FEATURES.map((f, i) => (
+              <li key={f.title} className="flex items-baseline gap-3.5 px-4 py-3.5">
+                <span className="w-7 shrink-0 font-mono text-[20px] font-black leading-none text-[#F5A524]">{String(i + 1).padStart(2, '0')}</span>
+                <div className="min-w-0 flex-1">
+                  <div className="text-[13.5px] font-bold tracking-wide text-fg">{f.title}</div>
+                  <div className="mt-0.5 text-[12px] leading-relaxed text-fg-2">{f.desc}</div>
                 </div>
-              </div>
+              </li>
             ))}
-          </div>
+          </ol>
         </section>
 
         <Footer />

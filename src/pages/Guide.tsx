@@ -1,9 +1,10 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowRight, BrainCircuit, ChevronDown, ChevronRight, Lightbulb, PencilLine, RotateCcw, SendHorizonal, Sparkles, Timer } from 'lucide-react'
+import { ArrowRight, BrainCircuit, ChevronDown, ChevronRight, Lightbulb, PencilLine, RotateCcw, SendHorizonal, Timer } from 'lucide-react'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { FlowStepper, Page, PageHeader } from '../components/layout'
 import { toast } from '../components/Overlay'
+import { MascotAvatar, RewardMascot, RewardStars } from '../components/Reward'
 import { RichText, Tex } from '../components/Tex'
 import { TypeRich } from '../components/Typewriter'
 import { Button, Card, cn, formatDuration } from '../components/ui'
@@ -14,7 +15,6 @@ import { useAppStore } from '../store/useAppStore'
 import type { ChatMessage } from '../types'
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
-
 const PLACEHOLDERS = ['试着写出第一步，例如你打算怎么处理分子', '写出 sin x 的展开式，如 sin x = x - …', '写出你算得的极限值']
 
 function useElapsed(startedAt: number | null, endedAt: number | null) {
@@ -174,9 +174,7 @@ function AiBubble({ msg, animate, onDone }: { msg: ChatMessage; animate: boolean
   const hint = msg.hintLevel ? HINTS[msg.hintLevel - 1] : null
   return (
     <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="flex items-start gap-2">
-      <span className="brand-gradient mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-full text-white shadow-[0_6px_14px_-6px_rgba(30,94,255,0.9)]">
-        <Sparkles size={15} />
-      </span>
+      <MascotAvatar className="mt-0.5" />
       <div className="glass min-w-0 max-w-[86%] rounded-2xl rounded-tl-md px-3.5 py-2.5">
         {steps.length > 0 && <Thinking steps={steps} shown={shown} live={!replyOn} />}
         {replyOn && (
@@ -219,9 +217,7 @@ function UserBubble({ msg }: { msg: ChatMessage }) {
 function TypingBubble() {
   return (
     <div className="flex items-start gap-2">
-      <span className="brand-gradient grid h-8 w-8 shrink-0 place-items-center rounded-full text-white">
-        <Sparkles size={15} />
-      </span>
+      <MascotAvatar />
       <div className="glass flex items-center gap-2 rounded-2xl rounded-tl-md px-3.5 py-3">
         <span className="flex gap-1">
           {[0, 1, 2].map((i) => (
@@ -246,8 +242,14 @@ function Summary({ elapsed }: { elapsed: number }) {
   return (
     <motion.div initial={{ opacity: 0, y: 16, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }}>
       <Card className="relative overflow-hidden">
-        <div className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-emerald-400/20 blur-2xl" />
-        <div className="text-[16px] font-bold text-fg">{errors.length ? '完成！你在引导下推出了结果' : '完成！你独立推出了结果'}</div>
+        <div className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-amber-300/25 blur-2xl" />
+        <div className="flex items-center gap-3">
+          <RewardMascot size={64} className="mx-0 shrink-0" />
+          <div className="min-w-0 flex-1">
+            <div className="text-[16px] font-bold text-fg">{errors.length ? '完成！你在引导下推出了结果' : '完成！你独立推出了结果'}</div>
+            <RewardStars earned={Math.max(1, 3 - errors.length)} delay={0.25} small className="mt-1.5 justify-start" />
+          </div>
+        </div>
         <div className="my-2 rounded-2xl bg-muted py-1 text-center text-[17px] text-fg">
           <Tex tex={`${GUIDE_PROBLEM.tex} = -\\dfrac{1}{6}`} block />
         </div>

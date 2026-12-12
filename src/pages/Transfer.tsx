@@ -4,7 +4,9 @@ import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { KnowledgeGraph, type Celebrate } from '../components/KnowledgeGraph'
 import { FlowStepper, Footer, Page, PageHeader } from '../components/layout'
+import { BorderBeam } from '../components/magicui/border-beam'
 import { Portal, burstAt, toast } from '../components/Overlay'
+import { RewardMascot, RewardStars } from '../components/Reward'
 import { RichText, Tex } from '../components/Tex'
 import { Button, Card, Chip, StatusPill, cn } from '../components/ui'
 import { nodeById } from '../data/course'
@@ -85,16 +87,10 @@ function ResultModal({ onClose }: { onClose: () => void }) {
           transition={{ type: 'spring', damping: 16, stiffness: 220 }}
           className="glass-strong relative w-full overflow-hidden rounded-[28px] p-6 text-center"
         >
-          <div className="pointer-events-none absolute inset-x-0 -top-24 mx-auto h-48 w-48 rounded-full bg-emerald-400/30 blur-3xl" />
-          <motion.div
-            initial={{ scale: 0, rotate: -40 }}
-            animate={{ scale: 1, rotate: 0 }}
-            transition={{ type: 'spring', delay: 0.15, damping: 10, stiffness: 200 }}
-            className={cn('relative mx-auto grid h-20 w-20 place-items-center rounded-full text-white shadow-[0_16px_36px_-12px_rgba(34,197,94,0.9)]', mastered ? 'bg-gradient-to-br from-emerald-400 to-green-600' : 'brand-gradient')}
-          >
-            <Trophy size={38} />
-          </motion.div>
-          <div className="mt-4 text-[13px] font-semibold text-fg-3">迁移验证{mastered ? '通过' : '完成'}</div>
+          <div className={cn('pointer-events-none absolute inset-x-0 -top-24 mx-auto h-48 w-48 rounded-full blur-3xl', mastered ? 'bg-amber-300/35' : 'bg-brand-500/30')} />
+          <RewardMascot size={92} className="relative -mt-1" />
+          <RewardStars earned={mastered ? 3 : 2} className="relative -mt-2" />
+          <div className="mt-3 text-[13px] font-semibold text-fg-3">迁移验证{mastered ? '通过' : '完成'}</div>
           <div className="mt-1 text-[22px] font-black text-fg">
             等价无穷小 · <span className={mastered ? 'text-emerald-500' : 'text-brand-600'}>{mastered ? '已掌握' : STATUS_META[nodes['equiv-inf'].status].label}</span>
           </div>
@@ -134,6 +130,7 @@ function ResultModal({ onClose }: { onClose: () => void }) {
           <button onClick={onClose} className="mt-2 py-1 text-[12px] text-fg-3">
             留在本页
           </button>
+          <BorderBeam size={110} duration={6} colorFrom="#FFD66B" colorTo="#F5A524" borderWidth={2} />
         </motion.div>
       </motion.div>
     </Portal>
